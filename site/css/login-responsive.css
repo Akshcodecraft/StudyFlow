@@ -1,0 +1,52 @@
+/* ==========================================================================
+   login-responsive.css — Responsive rules
+   Breakpoints: >1024 desktop | 720–1024 tablet | <720 mobile
+   ========================================================================== */
+
+/* ---------------- Tablet ---------------- */
+@media (max-width: 1024px) {
+  .illustration-panel { padding: 48px 42px; }
+  .illustration-heading { font-size: 1.9rem; }
+  .illustration-art { max-width: 340px; }
+  .login-card { padding: 32px 28px 28px; }
+}
+
+/* ---------------- Mobile: stack illustration above card ---------------- */
+@media (max-width: 760px) {
+  .split-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .illustration-panel {
+    padding: 70px 28px 48px;
+    min-height: auto;
+  }
+  .illustration-content { max-width: 100%; text-align: center; }
+  .illustration-heading { font-size: 1.6rem; }
+  .illustration-sub { margin-left: auto; margin-right: auto; }
+  .illustration-art { max-width: 280px; margin-left: auto; margin-right: auto; }
+  .illustration-quote { margin: 0 auto; text-align: left; }
+  .brand-badge { margin-left: auto; margin-right: auto; }
+
+  .login-panel { padding: 32px 20px 44px; }
+  .login-card { max-width: 100%; padding: 30px 22px 26px; }
+
+  .corner-controls { top: 14px; right: 14px; gap: 8px; }
+  .live-clock { display: none; }
+
+  .page-footer { font-size: 0.7rem; padding: 14px 16px 20px; }
+}
+
+/* ---------------- Small mobile ---------------- */
+@media (max-width: 420px) {
+  .illustration-heading { font-size: 1.4rem; }
+  .illustration-panel { padding: 60px 20px 40px; }
+  .card-title { font-size: 1.05rem; }
+  .form-row { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .btn-signin, .btn-google { font-size: 0.88rem; }
+}
+
+/* ---------------- Reduce decorative motion on very small screens (perf) ---------------- */
+@media (max-width: 480px) {
+  .particle { display: none; }
+}

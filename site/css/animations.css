@@ -1,0 +1,82 @@
+/* ==========================================================================
+   StudyFlow — Animations
+   ========================================================================== */
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes popIn {
+  0%   { opacity: 0; transform: scale(0.92); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes slideInRight {
+  from { opacity: 0; transform: translateX(24px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(79, 124, 255, 0.35); }
+  50%      { box-shadow: 0 0 0 8px rgba(79, 124, 255, 0); }
+}
+
+@keyframes checkPop {
+  0%   { transform: scale(0.7); }
+  60%  { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+@keyframes shake {
+  10%, 90% { transform: translateX(-1px); }
+  20%, 80% { transform: translateX(2px); }
+  30%, 50%, 70% { transform: translateX(-4px); }
+  40%, 60% { transform: translateX(4px); }
+}
+
+/* Loading screen fade-out */
+.loading-screen.hide {
+  animation: fadeOut 0.5s var(--ease) forwards;
+  pointer-events: none;
+}
+@keyframes fadeOut {
+  to { opacity: 0; visibility: hidden; }
+}
+
+/* Toast entrance */
+.toast { animation: slideInRight var(--dur-med) var(--ease); }
+.toast.leaving { animation: fadeOut var(--dur-fast) var(--ease) forwards; }
+
+/* Card entrance stagger */
+.glass-card { animation: fadeSlideUp var(--dur-med) var(--ease) both; }
+
+/* Task check animation */
+.task-check.checked { animation: checkPop var(--dur-fast) var(--ease); }
+
+/* New task / note pop-in */
+.task-item, .note-card, .sem-item, .event-item { animation: popIn var(--dur-fast) var(--ease) both; }
+
+/* Field error shake */
+.input.invalid { animation: shake 0.4s var(--ease); border-color: var(--danger) !important; }
+
+/* Button press micro-feedback already handled via :active transform in style.css */
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

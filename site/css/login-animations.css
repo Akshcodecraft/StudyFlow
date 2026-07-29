@@ -1,0 +1,130 @@
+/* ==========================================================================
+   login-animations.css — Keyframes & animation utility classes
+   ========================================================================== */
+
+/* ---- Page load entrance ---- */
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeSlideLeft {
+  from { opacity: 0; transform: translateX(-24px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.illustration-content > * {
+  animation: fadeSlideLeft 700ms var(--ease) both;
+}
+.brand-badge  { animation-delay: 60ms; }
+.illustration-heading { animation-delay: 140ms; }
+.illustration-sub { animation-delay: 220ms; }
+.illustration-art { animation-delay: 300ms; }
+.illustration-quote { animation-delay: 400ms; }
+
+.corner-controls { animation: fadeIn 600ms var(--ease) both; animation-delay: 300ms; }
+.page-footer { animation: fadeIn 700ms var(--ease) both; animation-delay: 500ms; }
+
+/* ---- Floating card idle motion (subtle, premium) ---- */
+@keyframes floatCard {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-6px); }
+}
+.login-card { animation-name: fadeSlideUp, floatCard; animation-duration: 650ms, 6s; animation-delay: 120ms, 900ms; animation-timing-function: var(--ease), ease-in-out; animation-iteration-count: 1, infinite; }
+
+/* ---- Illustration art gentle float ---- */
+@keyframes floatArt {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-10px); }
+}
+.illustration-art { animation: fadeSlideLeft 700ms var(--ease) both, floatArt 5.5s ease-in-out infinite; animation-delay: 300ms, 1s; }
+
+/* ---- Gradient panel subtle motion ---- */
+@keyframes gradientShift {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+.illustration-panel { animation: gradientShift 14s ease-in-out infinite; }
+
+/* ---- Floating background shapes ---- */
+@keyframes drift1 { 0%,100% { transform: translate(0,0); } 50% { transform: translate(14px, -18px); } }
+@keyframes drift2 { 0%,100% { transform: translate(0,0); } 50% { transform: translate(-16px, 14px); } }
+@keyframes drift3 { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(10px, 10px) scale(1.06); } }
+
+.fs-1 { animation: drift1 9s ease-in-out infinite; }
+.fs-2 { animation: drift2 7s ease-in-out infinite; }
+.fs-3 { animation: drift3 11s ease-in-out infinite; }
+.fs-4 { animation: drift1 8s ease-in-out infinite reverse; }
+
+.blob-1 { animation: drift1 16s ease-in-out infinite; }
+.blob-2 { animation: drift2 18s ease-in-out infinite; }
+.blob-3 { animation: drift3 13s ease-in-out infinite; }
+
+/* ---- Floating particles: gentle vertical drift + twinkle ---- */
+@keyframes particleFloat {
+  0%   { transform: translateY(0); opacity: 0.35; }
+  50%  { transform: translateY(-16px); opacity: 0.9; }
+  100% { transform: translateY(0); opacity: 0.35; }
+}
+.particle { animation: particleFloat 4.5s ease-in-out infinite; }
+.p1 { animation-delay: 0s; }
+.p2 { animation-delay: 0.6s; }
+.p3 { animation-delay: 1.1s; }
+.p4 { animation-delay: 1.6s; }
+.p5 { animation-delay: 2s; }
+.p6 { animation-delay: 2.5s; }
+.p7 { animation-delay: 3s; }
+.p8 { animation-delay: 3.4s; }
+
+/* ---- Button ripple effect ---- */
+.ripple {
+  position: absolute; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.45);
+  transform: scale(0);
+  animation: rippleAnim 600ms ease-out forwards;
+  pointer-events: none;
+}
+@keyframes rippleAnim {
+  to { transform: scale(2.6); opacity: 0; }
+}
+
+/* ---- Loading spinner rotation ---- */
+@keyframes spin { to { transform: rotate(360deg); } }
+.btn-spinner { animation: spin 0.7s linear infinite; }
+
+/* ---- Success check pop ---- */
+@keyframes popIn {
+  0%   { opacity: 0; transform: scale(0.85); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.form-success { animation: popIn 300ms var(--ease) both; }
+
+/* ---- Invalid field shake ---- */
+@keyframes shake {
+  10%, 90% { transform: translateX(-1px); }
+  20%, 80% { transform: translateX(2px); }
+  30%, 50%, 70% { transform: translateX(-4px); }
+  40%, 60% { transform: translateX(4px); }
+}
+.form-group.shake .form-input { animation: shake 400ms var(--ease); }
+
+/* ---- Error message entrance ---- */
+@keyframes slideDownFade {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.form-group.invalid .error-message { animation: slideDownFade 220ms var(--ease); }
+
+/* ---- Reduced motion support ---- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyFlow — Student Productivity Dashboard</title>
+  <meta name="description" content="A premium, all-in-one productivity dashboard for students: tasks, notes, attendance, CGPA, pomodoro timer and calendar." />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+
+  <!-- Runs before anything else renders: if there's no session, bounce
+       straight to the login page instead of showing the dashboard. -->
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem("studyflow-session");
+        var session = raw ? JSON.parse(raw) : null;
+        if (!session || !session.email) {
+          window.location.replace("login.html");
+        }
+      } catch (err) {
+        console.error("Session check failed:", err);
+        window.location.replace("login.html");
+      }
+    })();
+  </script>
+
+  <!-- ============ LOADING SCREEN ============ -->
+  <div id="loading-screen" class="loading-screen" aria-hidden="true">
+    <div class="loader-brand">
+      <div class="loader-ring"></div>
+      <span class="loader-text">StudyFlow</span>
+    </div>
+  </div>
+
+  <!-- ============ TOAST CONTAINER ============ -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <div class="app-shell">
+
+    <!-- ============ SIDEBAR ============ -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none">
+            <path d="M4 6a2 2 0 0 1 2-2h8l6 6v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M14 4v5a1 1 0 0 0 1 1h5" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <span class="brand-name">StudyFlow</span>
+        <button class="sidebar-close" id="sidebar-close" aria-label="Close sidebar">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Primary">
+        <button class="nav-item active" data-page="dashboard">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg></span>
+          <span class="nav-label">Dashboard</span>
+        </button>
+        <button class="nav-item" data-page="tasks">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8 12.5l2.5 2.5L16 9"/></svg></span>
+          <span class="nav-label">Tasks</span>
+          <span class="nav-badge" id="task-count-badge">0</span>
+        </button>
+        <button class="nav-item" data-page="notes">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h8l4 4V19a1.2 1.2 0 0 1-1.2 1.2H6.8A1.2 1.2 0 0 1 5.6 19V4.7A1.2 1.2 0 0 1 6.8 3.5Z"/><path d="M14 3.5V8h4"/><path d="M8.5 12h7M8.5 15.5h5"/></svg></span>
+          <span class="nav-label">Notes</span>
+        </button>
+        <button class="nav-item" data-page="attendance">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5a8.5 8.5 0 1 0 8.5 8.5H12Z"/><path d="M15.7 4a8.5 8.5 0 0 1 4.8 7.5H12Z"/></svg></span>
+          <span class="nav-label">Attendance</span>
+        </button>
+        <button class="nav-item" data-page="cgpa">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V13M12 20V6M19 20v-8.5"/></svg></span>
+          <span class="nav-label">CGPA</span>
+        </button>
+        <button class="nav-item" data-page="timer">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2"/><path d="M9.5 2h5"/></svg></span>
+          <span class="nav-label">Pomodoro</span>
+        </button>
+        <button class="nav-item" data-page="calendar">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg></span>
+          <span class="nav-label">Calendar</span>
+        </button>
+        <button class="nav-item" data-page="resources">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M15 9l-2 5-5 2 2-5 5-2Z"/></svg></span>
+          <span class="nav-label">Resources</span>
+        </button>
+        <button class="nav-item" data-page="settings">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 13.5a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V19.5a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H4.5a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.56-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H10a1.7 1.7 0 0 0 1-1.55V4.5a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V10a1.7 1.7 0 0 0 1.55 1h.09a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.56 1Z"/></svg></span>
+          <span class="nav-label">Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="mini-quote" id="sidebar-quote">Small steps, every day.</div>
+      </div>
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+    <!-- ============ MAIN CONTENT ============ -->
+    <div class="main-area">
+
+      <!-- ============ TOP NAVBAR ============ -->
+      <header class="topbar">
+        <button class="icon-btn menu-toggle" id="menu-toggle" aria-label="Toggle menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+
+        <div class="topbar-title">
+          <h1 id="page-title">Dashboard</h1>
+          <p id="page-subtitle">Welcome back — let's make today count.</p>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="live-clock" id="live-clock">--:--:--</div>
+          <button class="icon-btn" id="theme-toggle" aria-label="Toggle dark mode">
+            <span id="theme-icon"></span>
+          </button>
+          <div class="topbar-avatar" id="topbar-avatar" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
+          </div>
+          <button class="icon-btn" id="signout-btn" aria-label="Sign out" title="Sign out">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- ============ PAGE CONTENT ============ -->
+      <main class="content" id="content">
+
+        <!-- ============ DASHBOARD PAGE ============ -->
+        <section class="page active" id="page-dashboard">
+          <div class="glass-card hero-card">
+            <div class="hero-text">
+              <p class="eyebrow" id="greeting-text">Good day</p>
+              <h2 id="greeting-name">Ready to focus?</h2>
+              <p class="hero-quote" id="motivational-quote">Loading your daily spark…</p>
+            </div>
+            <div class="hero-clockblock">
+              <div class="hero-time" id="hero-clock">--:--:--</div>
+              <div class="hero-date" id="hero-date">—</div>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="glass-card stat-card">
+              <span class="stat-icon icon-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8 12.5l2.5 2.5L16 9"/></svg></span>
+              <div>
+                <p class="stat-value" id="stat-tasks-done">0/0</p>
+                <p class="stat-label">Tasks completed</p>
+              </div>
+            </div>
+            <div class="glass-card stat-card">
+              <span class="stat-icon icon-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5a8.5 8.5 0 1 0 8.5 8.5H12Z"/><path d="M15.7 4a8.5 8.5 0 0 1 4.8 7.5H12Z"/></svg></span>
+              <div>
+                <p class="stat-value" id="stat-attendance">—</p>
+                <p class="stat-label">Attendance</p>
+              </div>
+            </div>
+            <div class="glass-card stat-card">
+              <span class="stat-icon icon-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V13M12 20V6M19 20v-8.5"/></svg></span>
+              <div>
+                <p class="stat-value" id="stat-cgpa">—</p>
+                <p class="stat-label">Current CGPA</p>
+              </div>
+            </div>
+            <div class="glass-card stat-card">
+              <span class="stat-icon icon-orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2"/><path d="M9.5 2h5"/></svg></span>
+              <div>
+                <p class="stat-value" id="stat-pomodoros">0</p>
+                <p class="stat-label">Sessions today</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="dashboard-grid">
+            <div class="glass-card">
+              <div class="card-header">
+                <h3>Today's tasks</h3>
+                <button class="link-btn" data-goto="tasks">View all →</button>
+              </div>
+              <ul class="mini-list" id="dashboard-task-preview">
+                <li class="empty-state">No tasks yet — add one to get started.</li>
+              </ul>
+            </div>
+            <div class="glass-card">
+              <div class="card-header">
+                <h3>Recent notes</h3>
+                <button class="link-btn" data-goto="notes">View all →</button>
+              </div>
+              <ul class="mini-list" id="dashboard-notes-preview">
+                <li class="empty-state">No notes yet.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ TASKS PAGE ============ -->
+        <section class="page" id="page-tasks">
+          <div class="glass-card">
+            <form id="task-form" class="task-form" novalidate>
+              <input type="text" id="task-title" class="input" placeholder="What do you need to do?" maxlength="120" required />
+              <select id="task-priority" class="input select">
+                <option value="high">High priority</option>
+                <option value="medium" selected>Medium priority</option>
+                <option value="low">Low priority</option>
+              </select>
+              <input type="date" id="task-due" class="input" />
+              <button type="submit" class="btn btn-primary btn-icon-label" id="task-submit-btn">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                Add task
+              </button>
+            </form>
+            <p class="field-error" id="task-error" hidden>Please enter a task title.</p>
+          </div>
+
+          <div class="glass-card">
+            <div class="progress-wrap">
+              <div class="progress-label">
+                <span>Progress</span>
+                <span id="task-progress-text">0%</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" id="task-progress-fill"></div></div>
+            </div>
+          </div>
+
+          <div class="glass-card">
+            <div class="toolbar">
+              <input type="search" id="task-search" class="input" placeholder="Search tasks…" />
+              <select id="task-filter" class="input select">
+                <option value="all">All tasks</option>
+                <option value="active">Active</option>
+                <option value="completed">Completed</option>
+                <option value="high">High priority</option>
+                <option value="medium">Medium priority</option>
+                <option value="low">Low priority</option>
+              </select>
+              <select id="task-sort" class="input select">
+                <option value="created">Sort: Newest</option>
+                <option value="due">Sort: Due date</option>
+                <option value="priority">Sort: Priority</option>
+                <option value="alpha">Sort: A–Z</option>
+              </select>
+            </div>
+            <ul class="task-list" id="task-list"></ul>
+          </div>
+        </section>
+
+        <!-- ============ NOTES PAGE ============ -->
+        <section class="page" id="page-notes">
+          <div class="glass-card">
+            <button class="btn btn-primary btn-icon-label" id="new-note-btn">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              New note
+            </button>
+          </div>
+          <div class="notes-grid" id="notes-grid"></div>
+        </section>
+
+        <!-- ============ ATTENDANCE PAGE ============ -->
+        <section class="page" id="page-attendance">
+          <div class="glass-card">
+            <h3>Attendance calculator</h3>
+            <form id="attendance-form" class="stack-form" novalidate>
+              <label class="field-label" for="att-total">Total classes held</label>
+              <input type="number" id="att-total" class="input" min="0" placeholder="e.g. 80" required />
+
+              <label class="field-label" for="att-attended">Classes attended</label>
+              <input type="number" id="att-attended" class="input" min="0" placeholder="e.g. 62" required />
+
+              <button type="submit" class="btn btn-primary">Calculate</button>
+            </form>
+            <p class="field-error" id="attendance-error" hidden></p>
+          </div>
+
+          <div class="glass-card" id="attendance-result" hidden>
+            <div class="result-ring-wrap">
+              <div class="result-ring" id="attendance-ring">
+                <span id="attendance-percent">0%</span>
+              </div>
+              <div>
+                <p class="result-status" id="attendance-status-text">—</p>
+                <p class="result-sub" id="attendance-status-sub">—</p>
+              </div>
+            </div>
+            <div class="threshold-grid">
+              <div class="threshold-card">
+                <p class="threshold-title">75% target</p>
+                <p class="threshold-value" id="target-75">—</p>
+              </div>
+              <div class="threshold-card">
+                <p class="threshold-title">80% target</p>
+                <p class="threshold-value" id="target-80">—</p>
+              </div>
+              <div class="threshold-card">
+                <p class="threshold-title">85% target</p>
+                <p class="threshold-value" id="target-85">—</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ CGPA PAGE ============ -->
+        <section class="page" id="page-cgpa">
+          <div class="glass-card">
+            <h3>Add a semester</h3>
+            <form id="cgpa-form" class="cgpa-form" novalidate>
+              <input type="text" id="sem-name" class="input" placeholder="Semester label (e.g. Sem 3)" maxlength="30" required />
+              <input type="number" id="sem-gpa" class="input" placeholder="GPA (0–10)" min="0" max="10" step="0.01" required />
+              <input type="number" id="sem-credits" class="input" placeholder="Credits (optional)" min="0" step="0.5" />
+              <button type="submit" class="btn btn-primary btn-icon-label">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                Add semester
+              </button>
+            </form>
+            <p class="field-error" id="cgpa-error" hidden></p>
+          </div>
+
+          <div class="glass-card cgpa-summary">
+            <div>
+              <p class="stat-label">Cumulative CGPA</p>
+              <p class="cgpa-big" id="cgpa-value">0.00</p>
+            </div>
+            <div>
+              <p class="stat-label">Semesters recorded</p>
+              <p class="cgpa-big small" id="cgpa-sem-count">0</p>
+            </div>
+          </div>
+
+          <div class="glass-card">
+            <ul class="sem-list" id="semester-list"></ul>
+          </div>
+        </section>
+
+        <!-- ============ POMODORO PAGE ============ -->
+        <section class="page" id="page-timer">
+          <div class="glass-card timer-card">
+            <div class="timer-mode-switch">
+              <button class="mode-btn active" data-mode="focus">Focus · 25m</button>
+              <button class="mode-btn" data-mode="short">Short break · 5m</button>
+              <button class="mode-btn" data-mode="long">Long break · 15m</button>
+            </div>
+
+            <div class="timer-ring-wrap">
+              <svg viewBox="0 0 220 220" class="timer-svg">
+                <circle cx="110" cy="110" r="98" class="timer-track" />
+                <circle cx="110" cy="110" r="98" class="timer-progress" id="timer-progress-circle" />
+              </svg>
+              <div class="timer-display" id="timer-display">25:00</div>
+            </div>
+
+            <div class="timer-controls">
+              <button class="btn btn-primary" id="timer-start">Start</button>
+              <button class="btn btn-secondary" id="timer-pause" disabled>Pause</button>
+              <button class="btn btn-ghost" id="timer-reset">Reset</button>
+            </div>
+
+            <p class="timer-sessions">Sessions completed today: <strong id="session-count">0</strong></p>
+          </div>
+        </section>
+
+        <!-- ============ CALENDAR PAGE ============ -->
+        <section class="page" id="page-calendar">
+          <div class="glass-card">
+            <div class="calendar-header">
+              <button class="icon-btn" id="cal-prev" aria-label="Previous month">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+              </button>
+              <h3 id="cal-month-label">Month Year</h3>
+              <button class="icon-btn" id="cal-next" aria-label="Next month">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+              </button>
+            </div>
+            <div class="calendar-grid" id="calendar-grid"></div>
+          </div>
+
+          <div class="glass-card">
+            <h3 id="event-form-label">Add event</h3>
+            <form id="event-form" class="stack-form" novalidate>
+              <input type="text" id="event-title" class="input" placeholder="Event title" maxlength="80" required />
+              <button type="submit" class="btn btn-primary btn-icon-label">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                Save event
+              </button>
+            </form>
+            <ul class="event-list" id="event-list"></ul>
+          </div>
+        </section>
+
+        <!-- ============ RESOURCES PAGE ============ -->
+        <section class="page" id="page-resources">
+          <div class="resources-grid" id="resources-grid"></div>
+        </section>
+
+        <!-- ============ SETTINGS PAGE ============ -->
+        <section class="page" id="page-settings">
+          <div class="glass-card settings-card">
+            <div class="settings-row">
+              <div>
+                <h3>Appearance</h3>
+                <p class="stat-label">Switch between light and dark themes</p>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="dark-mode-switch" />
+                <span class="switch-track"><span class="switch-thumb"></span></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="glass-card settings-card">
+            <div class="settings-row">
+              <div>
+                <h3>Reset all data</h3>
+                <p class="stat-label">Permanently clears tasks, notes, attendance, CGPA, calendar events and timer stats stored on this device.</p>
+              </div>
+              <button class="btn btn-danger" id="reset-data-btn">Reset everything</button>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Confirm dialog -->
+  <div class="modal-overlay" id="confirm-overlay" hidden>
+    <div class="modal glass-card" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+      <h3 id="confirm-title">Are you sure?</h3>
+      <p id="confirm-message">This action cannot be undone.</p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="confirm-cancel">Cancel</button>
+        <button class="btn btn-danger" id="confirm-ok">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <audio id="timer-audio" preload="auto" src="data:audio/wav;base64,UklGRl9vT19XQVZFZm10IBAAAAABAAEAgD4AAIA+AAABAAgAZGF0YQoAAAAAAAAA"></audio>
+
+  <!-- Scripts (order matters: storage first, app.js last) -->
+  <script src="js/storage.js"></script>
+  <script src="js/task.js"></script>
+  <script src="js/notes.js"></script>
+  <script src="js/attendance.js"></script>
+  <script src="js/cgpa.js"></script>
+  <script src="js/timer.js"></script>
+  <script src="js/calendar.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
